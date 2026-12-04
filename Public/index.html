@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retro CD Walkman</title>
+  <style>
+    :root {
+      --bg: #141519;
+      --chassis: #23262e;
+      --chassis-border: #3a3f4b;
+      --lcd-bg: #8fa382;
+      --lcd-text: #1b2416;
+      --accent: #ff6b35;
+      --text: #eef0f4;
+      --muted: #9aa1b2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .walkman {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(145deg, #2b2f3a, #1d2027);
+      border: 2px solid var(--chassis-border);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      font-weight: bold;
+    }
+    .brand span.badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    /* Spinning CD Window */
+    .disc-bay {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #101216;
+      border: 6px solid #323744;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 20px #000;
+    }
+    .cd {
+      width: 186px;
+      height: 186px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        #b8c6db, #f5f7fa, #9face6, #74ebd5, #acb6e5, #f5f7fa, #b8c6db
+      );
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 6s linear infinite;
+      animation-play-state: paused;
+      overflow: hidden;
+    }
+    .cd.playing { animation-play-state: running; }
+    .cd img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+    .cd::after {
+      content: '';
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #141519;
+      border: 6px solid rgba(255,255,255,0.65);
+    }
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Retro LCD Screen */
+    .lcd {
+      background: var(--lcd-bg);
+      color: var(--lcd-text);
+      border: 3px solid #121417;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .lcd-title {
+      font-size: 14px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lcd-sub {
+      font-size: 12px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--lcd-text);
+      cursor: pointer;
+    }
+
+    /* Transport Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .btn {
+      background: #323744;
+      color: var(--text);
+      border: 1px solid #484f61;
+      border-bottom: 4px solid #15171d;
+      border-radius: 10px;
+      padding: 12px 0;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.05s;
+    }
+    .btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: #ff8c61;
+      border-bottom-color: #9e3812;
+      color: #fff;
+    }
+
+    /* Search & Playlist Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      background: #1a1c22;
+      border: 1px solid var(--chassis-border);
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tab.active {
+      background: #323744;
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input-row input {
+      flex: 1;
+      background: #121418;
+      border: 1px solid var(--chassis-border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .input-row button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Track List */
+    .track-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1a1d24;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .track:hover { background: #262a34; }
+    .track.active {
+      border-color: var(--accent);
+      background: #2a2426;
+    }
+    .track img {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+    .track-info {
+      flex: 1;
+      overflow: hidden;
+    }
+    .track-name {
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="walkman">
+    <div class="brand">
+      <span>D-EJ01 WALKMAN</span>
+      <span class="badge">ANTI-SHOCK</span>
+    </div>
+
+    <div class="disc-bay">
+      <div class="cd" id="cdDisc">
+        <img id="cdArt" src="" alt="" style="display:none;" />
+      </div>
+    </div>
+
+    <div class="lcd">
+      <div class="lcd-top">
+        <span id="lcdStatus">NO DISC</span>
+        <span id="lcdTimer">00:00 / 00:00</span>
+      </div>
+      <div class="lcd-title" id="lcdTitle">INSERT TRACK OR PLAYLIST</div>
+      <div class="lcd-sub" id="lcdArtist">READY</div>
+      <input type="range" id="seekBar" value="0" min="0" max="100" />
+    </div>
+
+    <div class="controls">
+      <button class="btn" onclick="prevTrack()">|&lt;&lt;</button>
+      <button class="btn primary" id="playPauseBtn" onclick="togglePlay()">PLAY</button>
+      <button class="btn" onclick="stopTrack()">STOP</button>
+      <button class="btn" onclick="nextTrack()">&gt;&gt;|</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabSearch" onclick="switchMode('search')">SONG SEARCH</button>
+      <button class="tab" id="tabPlaylist" onclick="switchMode('playlist')">YT / SPOTIFY LINK</button>
+    </div>
+
+    <div class="input-row">
+      <input id="queryInput" type="text" placeholder="Search song or artist..." onkeydown="if(event.key==='Enter') handleAction()" />
+      <button onclick="handleAction()">GO</button>
+    </div>
+
+    <div class="track-list" id="trackList">
+      <div class="status">Search any song or paste a public YouTube / Spotify playlist URL.</div>
+    </div>
+  </div>
+
+  <!-- Native HTML5 Audio Element for seamless background & lockscreen playback -->
+  <audio id="audioPlayer" preload="auto"></audio>
+
+  <script>
+    const audio = document.getElementById('audioPlayer');
+    let mode = 'search';
+    let queue = [];
+    let currentIndex = -1;
+    let activeStream = null;
+    let wakeLock = null;
+
+    // Keep screen/CPU wake lock active when supported
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch {}
+    }
+
+    audio.addEventListener('play', () => {
+      document.getElementById('cdDisc').classList.add('playing');
+      document.getElementById('playPauseBtn').textContent = 'PAUSE';
+      document.getElementById('lcdStatus').textContent = `TRACK ${String(currentIndex + 1).padStart(2, '0')} ▶`;
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'playing';
+      }
+      requestWakeLock();
+    });
+
+    audio.addEventListener('pause', () => {
+      document.getElementById('cdDisc').classList.remove('playing');
+      document.getElementById('playPauseBtn').textContent = 'PLAY';
+      document.getElementById('lcdStatus').textContent = 'PAUSED ❚❚';
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'paused';
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      document.getElementById('cdDisc').classList.remove('playing');
+      nextTrack();
+    });
+
+    audio.addEventListener('error', () => {
+      document.getElementById('lcdStatus').textContent = 'SKIPPING...';
+      setTimeout(() => nextTrack(), 500);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      if (dur > 0 && isFinite(dur)) {
+        document.getElementById('seekBar').value = (cur / dur) * 100;
+        document.getElementById('lcdTimer').textContent = `${fmt(cur)} / ${fmt(dur)}`;
+        updatePositionState();
+      }
+    });
+
+    function updatePositionState() {
+      if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession) {
+        const dur = audio.duration;
+        if (dur && isFinite(dur)) {
+          try {
+            navigator.mediaSession.setPositionState({
+              duration: dur,
+              playbackRate: audio.playbackRate || 1,
+              position: Math.min(audio.currentTime || 0, dur)
+            });
+          } catch {}
+        }
+      }
+    }
+
+    function setupMediaSession(track) {
+      if (!('mediaSession' in navigator)) return;
+
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.author,
+        album: 'D-EJ01 Walkman',
+        artwork: [
+          { src: track.thumbnail, sizes: '96x96', type: 'image/jpeg' },
+          { src: track.thumbnail, sizes: '256x256', type: 'image/jpeg' },
+          { src: track.thumbnail, sizes: '512x512', type: 'image/jpeg' }
+        ]
+      });
+
+      navigator.mediaSession.setActionHandler('play', () => audio.play());
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', currentIndex > 0 ? () => prevTrack() : null);
+      navigator.mediaSession.setActionHandler('nexttrack', currentIndex + 1 < queue.length ? () => nextTrack() : null);
+      navigator.mediaSession.setActionHandler('seekto', (details) => {
+        if (details.fastSeek && 'fastSeek' in audio) {
+          audio.fastSeek(details.seekTime);
+          return;
+        }
+        audio.currentTime = details.seekTime;
+        updatePositionState();
+      });
+      navigator.mediaSession.setActionHandler('seekbackward', (details) => {
+        audio.currentTime = Math.max(audio.currentTime - (details.seekOffset || 10), 0);
+        updatePositionState();
+      });
+      navigator.mediaSession.setActionHandler('seekforward', (details) => {
+        if (audio.duration) {
+          audio.currentTime = Math.min(audio.currentTime + (details.seekOffset || 10), audio.duration);
+          updatePositionState();
+        }
+      });
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById('tabSearch').classList.toggle('active', mode === 'search');
+      document.getElementById('tabPlaylist').classList.toggle('active', mode === 'playlist');
+      const input = document.getElementById('queryInput');
+      input.value = '';
+      input.placeholder = mode === 'search'
+        ? 'Search song or artist...'
+        : 'Paste YouTube or Spotify playlist link...';
+    }
+
+    async function handleAction() {
+      const val = document.getElementById('queryInput').value.trim();
+      if (!val) return;
+
+      if (activeStream) {
+        activeStream.close();
+        activeStream = null;
+      }
+
+      const listEl = document.getElementById('trackList');
+
+      if (mode === 'search') {
+        listEl.innerHTML = `<div class="status">Searching tracks...</div>`;
+        try {
+          const res = await fetch(`/search?q=${encodeURIComponent(val)}`);
+          const data = await res.json();
+
+          if (data.error) {
+            listEl.innerHTML = `<div class="status">${data.error}</div>`;
+            return;
+          }
+
+          queue = data.tracks || [];
+          if (!queue.length) {
+            listEl.innerHTML = `<div class="status">No playable tracks found.</div>`;
+            return;
+          }
+
+          renderQueue();
+        } catch (err) {
+          listEl.innerHTML = `<div class="status">Server error. Make sure server is running.</div>`;
+        }
+        return;
+      }
+
+      // Streaming Playlist Mode
+      queue = [];
+      currentIndex = -1;
+      listEl.innerHTML = `<div class="status">Fetching first track...</div>`;
+
+      const streamUrl = `/playlist-stream?url=${encodeURIComponent(val)}`;
+      const evtSource = new EventSource(streamUrl);
+      activeStream = evtSource;
+
+      evtSource.addEventListener('track', (e) => {
+        const track = JSON.parse(e.data);
+        queue.push(track);
+
+        if (queue.length === 1) {
+          playIndex(0);
+        } else {
+          appendTrackToUI(track, queue.length - 1);
+          // Refresh Media Session Next button once 2nd track arrives
+          if (currentIndex >= 0) setupMediaSession(queue[currentIndex]);
+        }
+      });
+
+      evtSource.addEventListener('done', () => {
+        evtSource.close();
+        activeStream = null;
+        if (!queue.length) {
+          listEl.innerHTML = `<div class="status">No playable tracks found.</div>`;
+        }
+      });
+
+      evtSource.addEventListener('error', (e) => {
+        evtSource.close();
+        activeStream = null;
+        if (!queue.length) {
+          const msg = e.data ? JSON.parse(e.data).error : 'Server error. Make sure server is running.';
+          listEl.innerHTML = `<div class="status">${msg}</div>`;
+        }
+      });
+    }
+
+    function renderQueue() {
+      const listEl = document.getElementById('trackList');
+      listEl.innerHTML = queue.map((t, i) => `
+        <div class="track ${i === currentIndex ? 'active' : ''}" onclick="playIndex(${i})">
+          <img src="${t.thumbnail}" alt="" />
+          <div class="track-info">
+            <div class="track-name">${escapeHtml(t.title)}</div>
+            <div class="track-artist">${escapeHtml(t.author)}</div>
+          </div>
+          <div class="track-time">${t.duration || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function appendTrackToUI(t, i) {
+      const listEl = document.getElementById('trackList');
+      const div = document.createElement('div');
+      div.className = `track ${i === currentIndex ? 'active' : ''}`;
+      div.onclick = () => playIndex(i);
+      div.innerHTML = `
+        <img src="${t.thumbnail}" alt="" />
+        <div class="track-info">
+          <div class="track-name">${escapeHtml(t.title)}</div>
+          <div class="track-artist">${escapeHtml(t.author)}</div>
+        </div>
+        <div class="track-time">${t.duration || ''}</div>
+      `;
+      listEl.appendChild(div);
+    }
+
+    function playIndex(index) {
+      if (index < 0 || index >= queue.length) return;
+      currentIndex = index;
+      const track = queue[index];
+
+      document.getElementById('lcdTitle').textContent = track.title;
+      document.getElementById('lcdArtist').textContent = track.author;
+      document.getElementById('lcdStatus').textContent = 'BUFFERING...';
+      document.getElementById('lcdTimer').textContent = `00:00 / ${track.duration || '00:00'}`;
+      document.getElementById('seekBar').value = 0;
+
+      const art = document.getElementById('cdArt');
+      art.src = track.thumbnail;
+      art.style.display = 'block';
+
+      audio.src = `/stream?id=${track.id}`;
+      audio.play().catch(() => {
+        document.getElementById('lcdStatus').textContent = 'TAP PLAY ▶';
+      });
+
+      setupMediaSession(track);
+      renderQueue();
+    }
+
+    function togglePlay() {
+      if (currentIndex === -1) {
+        if (queue.length) playIndex(0);
+        return;
+      }
+      if (audio.paused) audio.play();
+      else audio.pause();
+    }
+
+    function stopTrack() {
+      audio.pause();
+      audio.currentTime = 0;
+      document.getElementById('cdDisc').classList.remove('playing');
+      document.getElementById('playPauseBtn').textContent = 'PLAY';
+      document.getElementById('lcdStatus').textContent = 'STOPPED ■';
+      document.getElementById('seekBar').value = 0;
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'none';
+      }
+    }
+
+    function nextTrack() {
+      if (currentIndex + 1 < queue.length) playIndex(currentIndex + 1);
+    }
+
+    function prevTrack() {
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+      }
+      if (currentIndex - 1 >= 0) playIndex(currentIndex - 1);
+    }
+
+    document.getElementById('seekBar').addEventListener('input', (e) => {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      audio.currentTime = (e.target.value / 100) * audio.duration;
+      updatePositionState();
+    });
+
+    function fmt(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+  </html>
+  
