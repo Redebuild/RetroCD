@@ -1,0 +1,20 @@
+{
+  "name": "retro-cd-player",
+  "version": "2.0.0",
+  "description": "Retro CD Walkman with SSE playlist streaming, background playback, and Media Session lockscreen controls",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@distube/ytdl-core": "^4.16.12",
+    "express": "^5.3.0",
+    "spotify-url-info": "^3.3.3",
+    "yt-search": "^2.13.1"
+  }
+}
